@@ -1,0 +1,367 @@
+from PySide6.QtWidgets import (
+    QWidget,
+    QVBoxLayout,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QTabWidget,
+    QFileDialog,
+    QListWidget,
+    QListWidgetItem
+)
+
+import settings
+
+from data_manager import DataManager
+
+
+class MainWindow(QWidget):
+
+    def __init__(self):
+
+        super().__init__()
+
+        self.data = DataManager()
+
+        self.setWindowTitle(
+            settings.APP_NAME
+        )
+
+        self.resize(
+            1100,
+            700
+        )
+
+
+        self.tabs = QTabWidget()
+
+
+        self.import_button = QPushButton(
+            "Import"
+        )
+
+        self.import_button.clicked.connect(
+            self.import_file
+        )
+
+
+        layout = QVBoxLayout()
+
+        layout.addWidget(
+            self.import_button
+        )
+
+        layout.addWidget(
+            self.tabs
+        )
+
+        self.setLayout(
+            layout
+        )
+
+
+        self.create_dataset_manager()
+
+
+
+    # ---------------------------------
+    # Dataset manager
+    # ---------------------------------
+
+    def create_dataset_manager(self):
+
+        self.dataset_tab = QWidget()
+
+        layout = QVBoxLayout()
+
+
+        self.dataset_list = QListWidget()
+
+
+        self.update_dataset_list()
+
+
+        open_button = QPushButton(
+            "Open"
+        )
+
+
+        delete_button = QPushButton(
+            "Delete"
+        )
+
+
+        open_button.clicked.connect(
+            self.open_dataset
+        )
+
+
+        delete_button.clicked.connect(
+            self.delete_dataset
+        )
+
+
+        layout.addWidget(
+            self.dataset_list
+        )
+
+
+        layout.addWidget(
+            open_button
+        )
+
+
+        layout.addWidget(
+            delete_button
+        )
+
+
+        self.dataset_tab.setLayout(
+            layout
+        )
+
+
+        self.tabs.addTab(
+            self.dataset_tab,
+            "Datasets"
+        )
+
+
+    def update_dataset_list(self):
+
+        self.dataset_list.clear()
+
+
+        datasets = self.data.get_datasets()
+
+
+        for dataset in datasets:
+
+            item = QListWidgetItem(
+                dataset[1]
+            )
+
+            item.setData(
+                1,
+                dataset[0]
+            )
+
+            self.dataset_list.addItem(
+                item
+            )
+
+
+
+    # ---------------------------------
+    # Open dataset
+    # ---------------------------------
+
+    def open_dataset(self):
+
+        item = self.dataset_list.currentItem()
+
+
+        if item is None:
+
+            return
+
+
+        dataset_id = item.data(1)
+
+
+        dataset = self.data.get_dataset(
+            dataset_id
+        )
+
+
+        table_name = dataset[2]
+
+
+        # prevent duplicates
+
+        for i in range(
+            self.tabs.count()
+        ):
+
+            if self.tabs.tabText(i) == dataset[1]:
+
+                self.tabs.setCurrentIndex(i)
+
+                return
+
+
+
+        tab = QWidget()
+
+
+        self.tabs.addTab(
+            tab,
+            dataset[1]
+        )
+
+
+        self.tabs.setCurrentWidget(
+            tab
+        )
+
+
+        self.create_table(
+            tab,
+            table_name
+        )
+
+
+
+    # ---------------------------------
+    # Create table view
+    # ---------------------------------
+
+    def create_table(
+        self,
+        tab,
+        table_name
+    ):
+
+        layout = QVBoxLayout()
+
+
+        table = QTableWidget()
+
+
+        fields = self.data.get_columns(
+            table_name
+        )
+
+
+        rows = self.data.get_records(
+            table_name,
+            fields
+        )
+
+
+        table.setColumnCount(
+            len(fields)+1
+        )
+
+
+        table.setHorizontalHeaderLabels(
+            ["ID"] + fields
+        )
+
+
+        table.setRowCount(
+            len(rows)
+        )
+
+
+        for r,row in enumerate(rows):
+
+            for c,value in enumerate(row):
+
+                table.setItem(
+                    r,
+                    c,
+                    QTableWidgetItem(
+                        str(value)
+                    )
+                )
+
+
+        layout.addWidget(
+            table
+        )
+
+
+        tab.setLayout(
+            layout
+        )
+
+
+
+    # ---------------------------------
+    # Delete dataset
+    # ---------------------------------
+
+    def delete_dataset(self):
+
+        item = self.dataset_list.currentItem()
+
+
+        if item is None:
+
+            return
+
+
+        dataset_id = item.data(1)
+
+
+        dataset = self.data.get_dataset(
+            dataset_id
+        )
+
+
+        if dataset is None:
+
+            return
+
+
+
+        self.data.delete_dataset(
+            dataset_id
+        )
+
+
+        # remove open tab
+
+        for i in range(
+            self.tabs.count()
+        ):
+
+            if self.tabs.tabText(i) == dataset[1]:
+
+                self.tabs.removeTab(i)
+
+                break
+
+
+        self.update_dataset_list()
+
+
+
+    # ---------------------------------
+    # Import
+    # ---------------------------------
+
+    def import_file(self):
+
+        filepath, _ = QFileDialog.getOpenFileName(
+            self,
+            "Import Dataset",
+            "",
+            "Data Files (*.csv *.xlsx)"
+        )
+
+
+        if not filepath:
+
+            return
+
+
+        self.data.import_file(
+            filepath
+        )
+
+
+        self.update_dataset_list()
+
+
+
+    # ---------------------------------
+    # Close
+    # ---------------------------------
+
+    def closeEvent(self,event):
+
+        self.data.close()
+
+        event.accept()
