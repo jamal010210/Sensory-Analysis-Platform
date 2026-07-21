@@ -88,10 +88,10 @@ class DataManager:
             filepath
         )
 
-
-        table_name = os.path.splitext(
-            filename
-        )[0]
+        table_name = (
+            os.path.splitext(filename)[0]
+            .replace(" ", "_")
+        )
 
 
         self.db.create_table(
@@ -116,6 +116,32 @@ class DataManager:
 
         return table_name
 
+    # -----------------------------
+    # Analysis
+    # -----------------------------
+
+    def add_analysis(
+            self,
+            dataset_id,
+            name,
+            analysis_type
+    ):
+
+        self.db.add_analysis(
+            dataset_id,
+            name,
+            analysis_type,
+            datetime.now().isoformat()
+        )
+
+    def get_analyses(
+            self,
+            dataset_id
+    ):
+
+        return self.db.get_analyses(
+            dataset_id
+        )
 
     # -----------------------------
     # Database info

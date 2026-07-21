@@ -7,7 +7,8 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QFileDialog,
     QListWidget,
-    QListWidgetItem
+    QListWidgetItem,
+    QLabel
 )
 
 import settings
@@ -69,8 +70,6 @@ class MainWindow(QWidget):
         self.tabs.tabCloseRequested.connect(
             self.close_tab
         )
-
-
 
     # ---------------------------------
     # Dataset manager
@@ -158,8 +157,6 @@ class MainWindow(QWidget):
                 item
             )
 
-
-
     # ---------------------------------
     # Open dataset
     # ---------------------------------
@@ -168,104 +165,89 @@ class MainWindow(QWidget):
 
         item = self.dataset_list.currentItem()
 
-
         if item is None:
-
             return
 
-
         dataset_id = item.data(1)
-
 
         dataset = self.data.get_dataset(
             dataset_id
         )
 
+        # avoid duplicates
 
-        table_name = dataset[2]
-
-
-        # prevent duplicates
-
-        for i in range(
-            self.tabs.count()
-        ):
+        for i in range(self.tabs.count()):
 
             if self.tabs.tabText(i) == dataset[1]:
-
                 self.tabs.setCurrentIndex(i)
-
                 return
 
+        dataset_tabs = QTabWidget()
 
+        self.create_data_tab(
+            dataset_tabs,
+            dataset
+        )
 
-        tab = QWidget()
-
+        self.create_analysis_tab(
+            dataset_tabs,
+            dataset
+        )
 
         self.tabs.addTab(
-            tab,
+            dataset_tabs,
             dataset[1]
         )
 
-
         self.tabs.setCurrentWidget(
-            tab
+            dataset_tabs
         )
-
-
-        self.create_table(
-            tab,
-            table_name
-        )
-
-
 
     # ---------------------------------
     # Create table view
     # ---------------------------------
 
-    def create_table(
-        self,
-        tab,
-        table_name
+    def create_data_tab(
+            self,
+            dataset_tabs,
+            dataset
     ):
+
+        tab = QWidget()
+
+        dataset_tabs.addTab(
+            tab,
+            "Data"
+        )
 
         layout = QVBoxLayout()
 
-
         table = QTableWidget()
 
-
         fields = self.data.get_columns(
-            table_name
+            dataset[2]
         )
 
-
         rows = self.data.get_records(
-            table_name,
+            dataset[2],
             fields
         )
 
-
         table.setColumnCount(
-            len(fields)+1
+            len(fields) + 1
         )
-
 
         table.setHorizontalHeaderLabels(
             ["ID"] + fields
         )
 
-
         table.setRowCount(
             len(rows)
         )
 
+        for r, row in enumerate(rows):
 
-        for r,row in enumerate(rows):
-
-            for c,value in enumerate(row):
-
+            for c, value in enumerate(row):
                 table.setItem(
                     r,
                     c,
@@ -274,17 +256,50 @@ class MainWindow(QWidget):
                     )
                 )
 
-
         layout.addWidget(
             table
         )
-
 
         tab.setLayout(
             layout
         )
 
+    def create_analysis_tab(
+            self,
+            dataset_tabs,
+            dataset
+    ):
 
+        tab = QWidget()
+
+        tab.dataset_id = dataset[0]
+
+        layout = QVBoxLayout()
+
+        label = QLabel(
+            "No analyses yet"
+        )
+
+        button = QPushButton(
+            "New Analysis"
+        )
+
+        layout.addWidget(
+            label
+        )
+
+        layout.addWidget(
+            button
+        )
+
+        tab.setLayout(
+            layout
+        )
+
+        dataset_tabs.addTab(
+            tab,
+            "Analyses"
+        )
 
     # ---------------------------------
     # Delete dataset
@@ -334,8 +349,6 @@ class MainWindow(QWidget):
 
         self.update_dataset_list()
 
-
-
     # ---------------------------------
     # Import
     # ---------------------------------
@@ -361,8 +374,6 @@ class MainWindow(QWidget):
 
 
         self.update_dataset_list()
-
-
 
     # ---------------------------------
     # Close

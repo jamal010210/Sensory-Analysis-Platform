@@ -14,6 +14,7 @@ class Database:
 
         self.create_dataset_table()
 
+        self.create_analysis_table()
 
     # -----------------------------
     # Dataset management
@@ -88,19 +89,6 @@ class Database:
 
         return self.cursor.fetchall()
 
-
-    def delete_dataset(self, dataset_id):
-
-        self.cursor.execute(
-            """
-            DELETE FROM datasets
-            WHERE id=?
-            """,
-            (dataset_id,)
-        )
-
-        self.connection.commit()
-
     def get_dataset(self, dataset_id):
 
         self.cursor.execute(
@@ -155,6 +143,82 @@ class Database:
         )
 
         self.connection.commit()
+
+    # -----------------------------
+    # Analysis
+    # -----------------------------
+
+    def create_analysis_table(self):
+
+        self.cursor.execute("""
+        CREATE TABLE IF NOT EXISTS analyses (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            dataset_id INTEGER,
+
+            name TEXT,
+
+            type TEXT,
+
+            created TEXT
+
+        )
+        """)
+
+        self.connection.commit()
+
+    def add_analysis(
+            self,
+            dataset_id,
+            name,
+            analysis_type,
+            created
+    ):
+
+        self.cursor.execute(
+            """
+            INSERT INTO analyses
+            (
+                dataset_id,
+                name,
+                type,
+                created
+            )
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                dataset_id,
+                name,
+                analysis_type,
+                created
+            )
+        )
+
+        self.connection.commit()
+
+    def get_analyses(
+            self,
+            dataset_id
+    ):
+
+        self.cursor.execute(
+            """
+            SELECT
+                id,
+                name,
+                type,
+                created
+
+            FROM analyses
+
+            WHERE dataset_id=?
+            """,
+            (dataset_id,)
+        )
+
+        return self.cursor.fetchall()
+
     # -----------------------------
     # Dynamic tables
     # -----------------------------
@@ -249,6 +313,7 @@ class Database:
             )
 
         self.connection.commit()
+
     # -----------------------------
     # Records
     # -----------------------------
