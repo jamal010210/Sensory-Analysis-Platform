@@ -1,3 +1,5 @@
+#pycharm
+.idea/
 #databases
 *.db
 *.csv

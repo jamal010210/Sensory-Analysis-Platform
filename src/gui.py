@@ -62,6 +62,14 @@ class MainWindow(QWidget):
 
         self.create_dataset_manager()
 
+        self.tabs.setTabsClosable(
+            True
+        )
+
+        self.tabs.tabCloseRequested.connect(
+            self.close_tab
+        )
+
 
 
     # ---------------------------------
@@ -365,3 +373,16 @@ class MainWindow(QWidget):
         self.data.close()
 
         event.accept()
+
+    # ---------------------------------
+    # Close tab
+    # ---------------------------------
+
+    def close_tab(self, index):
+
+        if self.tabs.tabText(index) == "Datasets":
+            return
+
+        self.tabs.removeTab(
+            index
+        )
