@@ -130,6 +130,14 @@ class Database:
 
         table_name = dataset[2]
 
+        self.cursor.execute(
+            """
+            DELETE FROM analyses
+            WHERE dataset_id=?
+            """,
+            (dataset_id,)
+        )
+
         self.delete_table(
             table_name
         )
@@ -145,7 +153,7 @@ class Database:
         self.connection.commit()
 
     # -----------------------------
-    # Analysis
+    # Analysis management
     # -----------------------------
 
     def create_analysis_table(self):
@@ -159,7 +167,11 @@ class Database:
 
             name TEXT,
 
-            type TEXT,
+            method TEXT,
+
+            parameters TEXT,
+
+            result TEXT,
 
             created TEXT
 
@@ -172,7 +184,9 @@ class Database:
             self,
             dataset_id,
             name,
-            analysis_type,
+            method,
+            parameters,
+            result,
             created
     ):
 
@@ -182,20 +196,51 @@ class Database:
             (
                 dataset_id,
                 name,
-                type,
+                method,
+                parameters,
+                result,
                 created
             )
-            VALUES (?, ?, ?, ?)
+
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
             (
                 dataset_id,
                 name,
-                analysis_type,
+                method,
+                parameters,
+                result,
                 created
             )
         )
 
         self.connection.commit()
+
+    def get_analysis(
+            self,
+            analysis_id
+    ):
+
+        self.cursor.execute(
+            """
+            SELECT
+
+                id,
+                name,
+                method,
+                parameters,
+                result,
+                created
+
+            FROM analyses
+
+            WHERE id=?
+
+            """,
+            (analysis_id,)
+        )
+
+        return self.cursor.fetchone()
 
     def get_analyses(
             self,
@@ -205,14 +250,16 @@ class Database:
         self.cursor.execute(
             """
             SELECT
+
                 id,
                 name,
-                type,
+                method,
                 created
 
             FROM analyses
 
             WHERE dataset_id=?
+
             """,
             (dataset_id,)
         )

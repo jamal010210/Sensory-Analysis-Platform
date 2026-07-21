@@ -2,6 +2,7 @@ from database import Database
 from importeur import CSVImporter, ExcelImporter
 from datetime import datetime
 import os
+import pandas as pd
 
 
 class DataManager:
@@ -15,7 +16,11 @@ class DataManager:
     # Records
     # -----------------------------
 
-    def add_record(self, table, data):
+    def add_record(
+            self,
+            table,
+            data
+    ):
 
         self.db.add_record(
             table,
@@ -23,7 +28,11 @@ class DataManager:
         )
 
 
-    def get_records(self, table, fields):
+    def get_records(
+            self,
+            table,
+            fields
+    ):
 
         return self.db.get_records(
             table,
@@ -31,12 +40,17 @@ class DataManager:
         )
 
 
-    def delete_record(self, table, record_id):
+    def delete_record(
+            self,
+            table,
+            record_id
+    ):
 
         self.db.delete_record(
             table,
             record_id
         )
+
 
     # -----------------------------
     # Datasets
@@ -46,23 +60,71 @@ class DataManager:
 
         return self.db.get_datasets()
 
-    def get_dataset(self, dataset_id):
+
+    def get_dataset(
+            self,
+            dataset_id
+    ):
 
         return self.db.get_dataset(
             dataset_id
         )
 
-    def delete_dataset(self, dataset_id):
+
+    def get_dataset_table(
+            self,
+            dataset_id
+    ):
+
+        dataset = self.get_dataset(
+            dataset_id
+        )
+
+        return dataset[2]
+
+
+    def delete_dataset(
+            self,
+            dataset_id
+    ):
 
         self.db.delete_dataset(
             dataset_id
         )
 
+
+    def get_dataframe(
+            self,
+            dataset_id
+    ):
+
+        table = self.get_dataset_table(
+            dataset_id
+        )
+
+        fields = self.get_columns(
+            table
+        )
+
+        rows = self.get_records(
+            table,
+            fields
+        )
+
+        return pd.DataFrame(
+            rows,
+            columns=["id"] + fields
+        )
+
+
     # -----------------------------
     # Import
     # -----------------------------
 
-    def import_file(self, filepath):
+    def import_file(
+            self,
+            filepath
+    ):
 
         if filepath.lower().endswith(".csv"):
 
@@ -87,6 +149,7 @@ class DataManager:
         filename = os.path.basename(
             filepath
         )
+
 
         table_name = (
             os.path.splitext(filename)[0]
@@ -116,6 +179,8 @@ class DataManager:
 
         return table_name
 
+
+
     # -----------------------------
     # Analysis
     # -----------------------------
@@ -124,15 +189,21 @@ class DataManager:
             self,
             dataset_id,
             name,
-            analysis_type
+            method,
+            parameters,
+            result,
+            created
     ):
 
         self.db.add_analysis(
             dataset_id,
             name,
-            analysis_type,
-            datetime.now().isoformat()
+            method,
+            parameters,
+            result,
+            created
         )
+
 
     def get_analyses(
             self,
@@ -143,11 +214,46 @@ class DataManager:
             dataset_id
         )
 
+
+    def get_analysis(
+            self,
+            analysis_id
+    ):
+
+        return self.db.get_analysis(
+            analysis_id
+        )
+
+
+    def analysis_exists(
+            self,
+            dataset_id,
+            analysis_type
+    ):
+
+        analyses = self.get_analyses(
+            dataset_id
+        )
+
+        for analysis in analyses:
+
+            if analysis[2] == analysis_type:
+
+                return True
+
+
+        return False
+
+
+
     # -----------------------------
     # Database info
     # -----------------------------
 
-    def get_columns(self, table):
+    def get_columns(
+            self,
+            table
+    ):
 
         return self.db.get_columns(
             table

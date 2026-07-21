@@ -1,16 +1,44 @@
-import pandas as pd
-
-from .base import Analysis
+from analysis.base import Analysis
+from analysis.result import AnalysisResult
 
 
 class DescriptiveAnalysis(Analysis):
 
+
     name = "Descriptive Statistics"
-    analysis_type = "descriptive"
 
 
-    def run(self, dataframe):
+    def run(
+            self,
+            dataframe
+    ):
 
-        result = dataframe.describe()
+        result = AnalysisResult()
 
-        return result
+
+        result.summary = {
+
+            "rows": len(dataframe),
+
+            "columns": len(dataframe.columns)
+
+        }
+
+
+        result.tables = {
+
+            "statistics":
+                dataframe.describe()
+
+        }
+
+
+        result.parameters = {
+
+            "method":
+                "describe"
+
+        }
+
+
+        return result.to_dict()
