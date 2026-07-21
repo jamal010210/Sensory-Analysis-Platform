@@ -8,11 +8,14 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QListWidget,
     QListWidgetItem,
-    QLabel
+    QLabel,
+    QMessageBox,
+    QInputDialog
 )
 
+import pandas as pd
 import settings
-
+from analysis.registry import ANALYSIS
 from data_manager import DataManager
 
 
@@ -284,6 +287,12 @@ class MainWindow(QWidget):
             "New Analysis"
         )
 
+        button.clicked.connect(
+            lambda:
+            self.new_analysis(
+                dataset
+            )
+        )
         layout.addWidget(
             label
         )
@@ -298,7 +307,64 @@ class MainWindow(QWidget):
 
         dataset_tabs.addTab(
             tab,
-            "Analyses"
+            "Analysis"
+        )
+
+    # ---------------------------------
+    # Run analysis
+    # ---------------------------------
+
+    def new_analysis(
+            self,
+            dataset
+    ):
+
+        choices = list(
+            ANALYSIS.keys()
+        )
+
+        analysis_name, ok = QInputDialog.getItem(
+            self,
+            "Choose Analysis",
+            "Analysis:",
+            choices,
+            0,
+            False
+        )
+
+        if not ok:
+            return
+
+        analysis_class = ANALYSIS[
+            analysis_name
+        ]
+
+        analysis = analysis_class()
+
+        table_name = dataset[2]
+
+        fields = self.data.get_columns(
+            table_name
+        )
+
+        rows = self.data.get_records(
+            table_name,
+            fields
+        )
+
+        dataframe = pd.DataFrame(
+            rows,
+            columns=["id"] + fields
+        )
+
+        result = analysis.run(
+            dataframe
+        )
+
+        QMessageBox.information(
+            self,
+            analysis.name,
+            str(result)
         )
 
     # ---------------------------------
