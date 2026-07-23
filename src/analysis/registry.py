@@ -1,5 +1,6 @@
 from .descriptive import DescriptiveAnalysis
 from .correlation import CorrelationAnalysis
+from .pca import PCAAnalysis
 
 
 ANALYSIS = {
@@ -8,6 +9,9 @@ ANALYSIS = {
         DescriptiveAnalysis,
 
     "Correlation":
-        CorrelationAnalysis
+        CorrelationAnalysis,
+
+    "PCA":
+        PCAAnalysis
 
 }
