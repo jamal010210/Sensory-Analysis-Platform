@@ -3,11 +3,13 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QLabel,
     QListWidget,
-    QPushButton
+    QListWidgetItem,
+    QPushButton,
+    QMessageBox
 )
 
 from analysis.registry import ANALYSIS
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtCore import Qt
 import json
 from datetime import datetime
 
@@ -17,14 +19,14 @@ class AnalysisHome(QWidget):
             self,
             data_manager,
             dataset_id,
-            parent_tabs
+            open_result_callback
     ):
 
         super().__init__()
 
         self.data = data_manager
         self.dataset_id = dataset_id
-        self.parent_tabs = parent_tabs
+        self.open_result_callback = open_result_callback
 
         self.create_ui()
 
@@ -37,8 +39,17 @@ class AnalysisHome(QWidget):
         )
 
         for analysis in analyses:
-            self.analysis_list.addItem(
+            item = QListWidgetItem(
                 analysis[1]
+            )
+
+            item.setData(
+                Qt.UserRole,
+                analysis[0]
+            )
+
+            self.analysis_list.addItem(
+                item
             )
 
     def run_analysis(self):
@@ -83,50 +94,12 @@ class AnalysisHome(QWidget):
 
     def open_result(self, item):
 
-        name = item.text()
-
-        analyses = self.data.get_analyses(
-            self.dataset_id
+        analysis_id = item.data(
+            Qt.UserRole
         )
 
-        for analysis in analyses:
-
-            if analysis[1] == name:
-                result = self.data.get_analysis(
-                    analysis[0]
-                )
-
-                self.show_result(
-                    result
-                )
-
-                break
-
-    def show_result(self, analysis):
-
-        tab = QWidget()
-
-        layout = QVBoxLayout()
-
-        label = QLabel(
-            str(analysis[4])
-        )
-
-        layout.addWidget(
-            label
-        )
-
-        tab.setLayout(
-            layout
-        )
-
-        self.parent_tabs.addTab(
-            tab,
-            analysis[1]
-        )
-
-        self.parent_tabs.setCurrentWidget(
-            tab
+        self.open_result_callback(
+            analysis_id
         )
 
     def create_ui(self):
