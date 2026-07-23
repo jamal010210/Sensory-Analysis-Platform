@@ -4,7 +4,8 @@ from PySide6.QtWidgets import (
     QLabel,
     QTabWidget
 )
-
+from gui.data_view import DataView
+from gui.analysis_view import AnalysisView
 
 class DatasetView(QWidget):
 
@@ -39,13 +40,15 @@ class DatasetView(QWidget):
 
         self.tabs = QTabWidget()
 
+        data_tab = DataView(
+            self.data,
+            self.dataset_id
+        )
 
-        # Placeholder tabs
-        # They will be replaced later
-
-        data_tab = QWidget()
-
-        analysis_tab = QWidget()
+        analysis_tab = AnalysisView(
+            self.data,
+            self.dataset_id
+        )
 
 
         self.tabs.addTab(
