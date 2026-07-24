@@ -1,17 +1,64 @@
 from .descriptive import DescriptiveAnalysis
 from .correlation import CorrelationAnalysis
 from .pca import PCAAnalysis
+from .anova import ANOVAAnalysis
+
+
+from gui.analysis_config.pca_config import PCAConfig
+from gui.analysis_config.anova_config import ANOVAConfig
+
+
+from gui.result_views.descriptive_statistics_view import DescriptiveStatisticsView
+from gui.result_views.correlation_view import CorrelationView
+from gui.result_views.pca_view import PCAView
+from gui.result_views.anova_view import ANOVAView
+
 
 
 ANALYSIS = {
 
-    "Descriptive Statistics":
-        DescriptiveAnalysis,
 
-    "Correlation":
-        CorrelationAnalysis,
+    "Descriptive Statistics": {
 
-    "PCA":
-        PCAAnalysis
+        "analysis": DescriptiveAnalysis,
+
+        "config": None,
+
+        "view": DescriptiveStatisticsView
+
+    },
+
+
+    "Correlation": {
+
+        "analysis": CorrelationAnalysis,
+
+        "config": None,
+
+        "view": CorrelationView
+
+    },
+
+
+    "PCA": {
+
+        "analysis": PCAAnalysis,
+
+        "config": PCAConfig,
+
+        "view": PCAView
+
+    },
+
+
+    "ANOVA": {
+
+        "analysis": ANOVAAnalysis,
+
+        "config": ANOVAConfig,
+
+        "view": ANOVAView
+
+    }
 
 }

@@ -1,10 +1,9 @@
+import numpy as np
 import pandas as pd
 
-from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
 
-import matplotlib.pyplot as plt
-import os
 
 class PCAAnalysis:
 
@@ -13,34 +12,31 @@ class PCAAnalysis:
 
     def run(
             self,
-            dataframe
+            dataframe,
+            parameters
     ):
 
-        dataframe = dataframe.drop(
-            columns=["id"],
-            errors="ignore"
-        )
+        columns = parameters["columns"]
 
 
-        numeric_data = dataframe.apply(
-            pd.to_numeric,
-            errors="coerce"
-        )
+        data = dataframe[
+            columns
+        ].copy()
 
 
-        numeric_data = numeric_data.dropna(
-            axis=1,
-            how="all"
-        )
+        # Remove rows with missing values
+        data = data.dropna()
 
 
+        # Standardize
         scaler = StandardScaler()
 
         scaled_data = scaler.fit_transform(
-            numeric_data
+            data
         )
 
 
+        # PCA
         pca = PCA()
 
         scores = pca.fit_transform(
@@ -48,75 +44,119 @@ class PCAAnalysis:
         )
 
 
-        scores_df = pd.DataFrame(
-            scores,
-            columns=[
-                f"PC{i+1}"
-                for i in range(scores.shape[1])
-            ]
+        explained_variance = (
+            pca.explained_variance_ratio_
+            .tolist()
         )
 
-        plot_path = "pca_scores.png"
 
-        plt.figure(
-            figsize=(6, 5)
+        cumulative_variance = (
+            np.cumsum(
+                pca.explained_variance_ratio_
+            ).tolist()
         )
 
-        plt.scatter(
-            scores_df["PC1"],
-            scores_df["PC2"]
-        )
 
-        plt.xlabel("PC1")
-        plt.ylabel("PC2")
-        plt.title("PCA Scores Plot")
+        # Loadings
+        loadings = pd.DataFrame(
 
-        plt.savefig(
-            plot_path,
-            bbox_inches="tight"
-        )
-
-        plt.close()
-
-        loadings_df = pd.DataFrame(
             pca.components_.T,
-            index=numeric_data.columns,
+
+            index=columns,
+
             columns=[
-                f"PC{i+1}"
-                for i in range(scores.shape[1])
+                f"PC{i + 1}"
+                for i in range(
+                    pca.n_components_
+                )
             ]
+
+        )
+
+
+        # Scores
+        score_table = pd.DataFrame(
+
+            scores,
+
+            columns=[
+                f"PC{i + 1}"
+                for i in range(
+                    pca.n_components_
+                )
+            ]
+
         )
 
 
         return {
 
             "summary": {
-                "variables": list(
-                    numeric_data.columns
-                ),
 
-                "explained_variance":
-                    pca.explained_variance_ratio_.tolist()
+                "rows":
+                    len(data),
+
+                "variables":
+                    len(columns),
+
+                "components":
+                    pca.n_components_
+
             },
 
 
             "tables": {
 
-                "scores":
-                    scores_df.to_dict(),
+                "explained_variance":
+                    explained_variance,
+
+                "cumulative_variance":
+                    cumulative_variance,
 
                 "loadings":
-                    loadings_df.to_dict()
+                    loadings.to_dict(),
+
+                "scores":
+                    score_table.to_dict()
 
             },
+
 
             "plots": {
-                "scores_plot": plot_path
+
+                "scree": {
+
+                    "x": [
+                        f"PC{i + 1}"
+                        for i in range(
+                            pca.n_components_
+                        )
+                    ],
+
+                    "y":
+                        explained_variance
+
+                },
+
+
+                "score_plot": {
+
+                    "PC1":
+                        score_table["PC1"].tolist(),
+
+                    "PC2":
+                        score_table["PC2"].tolist()
+
+                    if pca.n_components_ > 1
+
+                    else []
+
+                }
+
             },
 
 
-            "parameters": {
-                "method": "PCA",
-                "scaling": "standard"
-            }
+            "parameters":
+                parameters
+
         }

@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
 )
 
 from gui.analysis_home import AnalysisHome
-from gui.result_views.registry import RESULT_VIEWS
+from analysis.registry import ANALYSIS
 
 class AnalysisView(QWidget):
 
@@ -38,10 +38,18 @@ class AnalysisView(QWidget):
         if analysis is None:
             return
 
-
-        result_class = RESULT_VIEWS.get(
-            analysis[2]  # method
+        analysis_info = ANALYSIS.get(
+            analysis[2]
         )
+
+        if analysis_info is None:
+            print(
+                "Analysis not found in registry:",
+                analysis[2]
+            )
+            return
+
+        result_class = analysis_info["view"]
 
         if result_class is None:
             return

@@ -67,9 +67,11 @@ class AnalysisHome(QWidget):
 
         analysis_name = item.text()
 
-        analysis_class = ANALYSIS[
+        analysis_info = ANALYSIS[
             analysis_name
         ]
+
+        analysis_class = analysis_info["analysis"]
 
         analysis = analysis_class()
 
@@ -77,15 +79,38 @@ class AnalysisHome(QWidget):
             self.dataset_id
         )
 
+        # Configuration step
+
+        config_class = analysis_info["config"]
+
+        if config_class:
+
+            from PySide6.QtWidgets import QDialog
+
+            dialog = config_class(
+                dataframe.columns.tolist()
+            )
+
+            if dialog.exec() != QDialog.Accepted:
+                return
+
+            parameters = dialog.get_parameters()
+
+
+        else:
+
+            parameters = {}
+
         result = analysis.run(
-            dataframe
+            dataframe,
+            parameters
         )
 
         self.data.add_analysis(
             self.dataset_id,
             analysis.name,
             analysis_name,
-            json.dumps({}),
+            json.dumps(parameters),
             json.dumps(result),
             datetime.now().isoformat()
         )

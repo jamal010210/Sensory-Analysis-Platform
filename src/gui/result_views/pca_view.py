@@ -2,13 +2,16 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QLabel,
     QTableWidget,
-    QTableWidgetItem
+    QTableWidgetItem,
+    QWidget
 )
-from PySide6.QtGui import QPixmap
 
 from gui.result_views.base_result import BaseResultView
 
 import json
+
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
 
 
 class PCAView(BaseResultView):
@@ -31,12 +34,19 @@ class PCAView(BaseResultView):
         self.create_ui()
 
 
+    # -----------------------------
+    # Main UI
+    # -----------------------------
+
     def create_ui(self):
 
         layout = QVBoxLayout()
 
 
-        # Explained variance
+        layout.addWidget(
+            self.create_summary()
+        )
+
 
         layout.addWidget(
             QLabel(
@@ -45,61 +55,192 @@ class PCAView(BaseResultView):
         )
 
 
-        variance = self.result["summary"][
-            "explained_variance"
-        ]
-
-
-        variance_table = QTableWidget()
-
-        variance_table.setRowCount(
-            1
+        layout.addWidget(
+            self.create_variance_table()
         )
 
-        variance_table.setColumnCount(
+
+        layout.addWidget(
+            QLabel(
+                "Loading Matrix"
+            )
+        )
+
+
+        layout.addWidget(
+            self.create_loading_table()
+        )
+
+
+        layout.addWidget(
+            QLabel(
+                "PCA Score Plot"
+            )
+        )
+
+
+        layout.addWidget(
+            self.create_score_plot()
+        )
+
+
+        self.setLayout(
+            layout
+        )
+
+
+    # -----------------------------
+    # Summary
+    # -----------------------------
+
+    def create_summary(self):
+
+        widget = QWidget()
+
+        layout = QVBoxLayout()
+
+
+        summary = self.result["summary"]
+
+        parameters = self.result["parameters"]
+
+
+        layout.addWidget(
+            QLabel(
+                "Principal Component Analysis"
+            )
+        )
+
+
+        layout.addWidget(
+            QLabel(
+                "Variables: "
+                + ", ".join(
+                    parameters["columns"]
+                )
+            )
+        )
+
+
+        layout.addWidget(
+            QLabel(
+                f"Samples: {summary['rows']}"
+            )
+        )
+
+
+        layout.addWidget(
+            QLabel(
+                f"Variables: {summary['variables']}"
+            )
+        )
+
+
+        layout.addWidget(
+            QLabel(
+                f"Components: {summary['components']}"
+            )
+        )
+
+
+        widget.setLayout(
+            layout
+        )
+
+        return widget
+
+
+    # -----------------------------
+    # Explained variance
+    # -----------------------------
+
+    def create_variance_table(self):
+
+        variance = (
+            self.result["tables"]
+            ["explained_variance"]
+        )
+
+        cumulative = (
+            self.result["tables"]
+            ["cumulative_variance"]
+        )
+
+
+        table = QTableWidget()
+
+
+        table.setRowCount(
             len(variance)
         )
 
+        table.setColumnCount(
+            3
+        )
 
-        variance_table.setHorizontalHeaderLabels(
+
+        table.setHorizontalHeaderLabels(
             [
-                f"PC{i+1}"
-                for i in range(len(variance))
+                "Component",
+                "Variance",
+                "Cumulative"
             ]
         )
 
 
-        for col, value in enumerate(variance):
+        for i in range(
+            len(variance)
+        ):
 
-            variance_table.setItem(
+            table.setItem(
+                i,
                 0,
-                col,
                 QTableWidgetItem(
-                    str(round(value, 3))
+                    f"PC{i+1}"
                 )
             )
 
 
-        layout.addWidget(
-            variance_table
-        )
-
-
-        # Loadings
-
-        layout.addWidget(
-            QLabel(
-                "Loadings"
+            table.setItem(
+                i,
+                1,
+                QTableWidgetItem(
+                    f"{variance[i]:.4f}"
+                )
             )
+
+
+            table.setItem(
+                i,
+                2,
+                QTableWidgetItem(
+                    f"{cumulative[i]:.4f}"
+                )
+            )
+
+
+        table.resizeColumnsToContents()
+
+
+        return table
+
+
+    # -----------------------------
+    # Loading matrix
+    # -----------------------------
+
+    def create_loading_table(self):
+
+        loadings = (
+            self.result["tables"]
+            ["loadings"]
         )
-
-
-        loadings = self.result["tables"]["loadings"]
 
 
         variables = list(
             loadings.keys()
         )
+
 
         components = list(
             loadings[variables[0]].keys()
@@ -113,22 +254,31 @@ class PCAView(BaseResultView):
             len(variables)
         )
 
+
         table.setColumnCount(
             len(components) + 1
         )
 
 
         table.setHorizontalHeaderLabels(
-            ["Variable"] + components
+            [
+                "Variable"
+            ]
+            +
+            components
         )
 
 
-        for row, variable in enumerate(variables):
+        for row, variable in enumerate(
+                variables
+        ):
 
             table.setItem(
                 row,
                 0,
-                QTableWidgetItem(variable)
+                QTableWidgetItem(
+                    variable
+                )
             )
 
 
@@ -137,41 +287,77 @@ class PCAView(BaseResultView):
                     start=1
             ):
 
-                value = loadings[variable][component]
+                value = (
+                    loadings[variable]
+                    [component]
+                )
 
 
                 table.setItem(
                     row,
                     col,
                     QTableWidgetItem(
-                        str(round(value, 3))
+                        f"{value:.4f}"
                     )
                 )
 
 
-        layout.addWidget(
-            table
+        table.resizeColumnsToContents()
+
+
+        return table
+
+
+    # -----------------------------
+    # Score plot
+    # -----------------------------
+
+    def create_score_plot(self):
+
+        scores = (
+            self.result["plots"]
+            ["score_plot"]
         )
 
-        plot_path = self.result["plots"].get(
-            "scores_plot"
+
+        figure = Figure(
+            figsize=(5, 4)
         )
 
-        if plot_path:
-            layout.addWidget(
-                QLabel("Scores Plot")
-            )
 
-            image = QLabel()
-
-            image.setPixmap(
-                QPixmap(plot_path)
-            )
-
-            layout.addWidget(
-                image
-            )
-
-        self.setLayout(
-            layout
+        canvas = FigureCanvasQTAgg(
+            figure
         )
+
+
+        ax = figure.add_subplot(
+            111
+        )
+
+
+        x = scores["PC1"]
+
+        y = scores["PC2"]
+
+
+        ax.scatter(
+            x,
+            y
+        )
+
+
+        ax.set_xlabel(
+            "PC1"
+        )
+
+        ax.set_ylabel(
+            "PC2"
+        )
+
+
+        ax.set_title(
+            "PCA Score Plot"
+        )
+
+
+        return canvas

@@ -2,15 +2,15 @@ from analysis.base import Analysis
 from analysis.result import AnalysisResult
 
 
-class DescriptiveAnalysis(Analysis):
-
+class DescriptiveAnalysis:
 
     name = "Descriptive Statistics"
 
 
     def run(
             self,
-            dataframe
+            dataframe,
+            parameters
     ):
 
         result = AnalysisResult()

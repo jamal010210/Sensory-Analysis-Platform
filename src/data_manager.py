@@ -111,11 +111,48 @@ class DataManager:
             fields
         )
 
-        return pd.DataFrame(
+
+        dataframe = pd.DataFrame(
             rows,
             columns=["id"] + fields
         )
 
+
+        dataframe = self.clean_dataframe(
+            dataframe
+        )
+
+
+        return dataframe
+
+    def clean_dataframe(
+            self,
+            dataframe
+    ):
+
+        for column in dataframe.columns:
+
+            dataframe[column] = dataframe[column].replace(
+                "",
+                None
+            )
+
+            dataframe[column] = dataframe[column].apply(
+                lambda x:
+                x.strip()
+                if isinstance(x, str)
+                else x
+            )
+
+            converted = pd.to_numeric(
+                dataframe[column],
+                errors="coerce"
+            )
+
+            if converted.notna().sum() == dataframe[column].notna().sum():
+                dataframe[column] = converted
+
+        return dataframe
 
     # -----------------------------
     # Import
