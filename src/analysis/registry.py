@@ -9,7 +9,7 @@ from gui.analysis_config.anova_config import ANOVAConfig
 from gui.analysis_config.descriptive_config import DescriptiveConfig
 
 
-from gui.result_views.descriptive_statistics_view import DescriptiveStatisticsView
+from gui.result_views.descriptive_view import DescriptiveStatisticsView
 from gui.result_views.correlation_view import CorrelationView
 from gui.result_views.pca_view import PCAView
 from gui.result_views.anova_view import ANOVAView
@@ -26,7 +26,7 @@ ANALYSIS = {
 
         "view": DescriptiveStatisticsView
 
-    }
+    },
 
 
     "Correlation": {
