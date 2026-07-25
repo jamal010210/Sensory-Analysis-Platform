@@ -37,12 +37,51 @@ class CorrelationView(BaseResultView):
 
         layout.addWidget(
             QLabel(
-                "Pearson Correlation Matrix"
+                "Correlation Analysis"
             )
         )
 
 
-        correlation = self.result["tables"]["correlation"]
+        summary = self.result["summary"]
+
+
+        layout.addWidget(
+            QLabel(
+                f"Method: {summary['method']}"
+            )
+        )
+
+
+        layout.addWidget(
+            QLabel(
+                f"Variables: {summary['variables']}"
+            )
+        )
+
+
+        layout.addWidget(
+            QLabel(
+                "Correlation Matrix"
+            )
+        )
+
+
+        layout.addWidget(
+            self.create_correlation_table()
+        )
+
+
+        self.setLayout(
+            layout
+        )
+
+
+    def create_correlation_table(self):
+
+        correlation = (
+            self.result["tables"]
+            ["correlation"]
+        )
 
 
         variables = list(
@@ -57,24 +96,31 @@ class CorrelationView(BaseResultView):
             len(variables)
         )
 
+
         table.setColumnCount(
             len(variables) + 1
         )
 
 
-        headers = ["Variable"] + variables
-
         table.setHorizontalHeaderLabels(
-            headers
+            [
+                "Variable"
+            ]
+            +
+            variables
         )
 
 
-        for row, variable in enumerate(variables):
+        for row, variable in enumerate(
+                variables
+        ):
 
             table.setItem(
                 row,
                 0,
-                QTableWidgetItem(variable)
+                QTableWidgetItem(
+                    variable
+                )
             )
 
 
@@ -88,23 +134,28 @@ class CorrelationView(BaseResultView):
 
                 value = values.get(
                     target,
-                    ""
+                    None
                 )
+
+
+                if value is not None:
+
+                    value = round(
+                        value,
+                        4
+                    )
+
 
                 table.setItem(
                     row,
                     col,
                     QTableWidgetItem(
-                        str(round(value, 3))
+                        str(value)
                     )
                 )
 
 
-        layout.addWidget(
-            table
-        )
+        table.resizeColumnsToContents()
 
 
-        self.setLayout(
-            layout
-        )
+        return table

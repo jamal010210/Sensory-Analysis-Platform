@@ -8,45 +8,52 @@ class CorrelationAnalysis:
 
     def run(
             self,
-            dataframe
+            dataframe,
+            parameters
     ):
 
-        dataframe = dataframe.drop(
-            columns=["id"],
-            errors="ignore"
+        columns = parameters["columns"]
+
+        method = parameters["method"].lower()
+
+
+        data = dataframe[
+            columns
+        ]
+
+
+        correlation = data.corr(
+            method=method
         )
-
-
-        numeric_data = dataframe.apply(
-            pd.to_numeric,
-            errors="coerce"
-        )
-
-
-        numeric_data = numeric_data.dropna(
-            axis=1,
-            how="all"
-        )
-
-
-        correlation = numeric_data.corr()
 
 
         return {
 
             "summary": {
-                "variables": list(
-                    correlation.columns
-                )
+
+                "variables":
+                    len(columns),
+
+                "method":
+                    parameters["method"]
+
             },
+
 
             "tables": {
-                "correlation": correlation.to_dict()
+
+                "correlation":
+                    correlation.to_dict()
+
             },
 
-            "plots": {},
 
-            "parameters": {
-                "method": "pearson"
-            }
+            "plots": {
+
+            },
+
+
+            "parameters":
+                parameters
+
         }

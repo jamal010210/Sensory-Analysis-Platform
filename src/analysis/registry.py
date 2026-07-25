@@ -7,6 +7,7 @@ from .anova import ANOVAAnalysis
 from gui.analysis_config.pca_config import PCAConfig
 from gui.analysis_config.anova_config import ANOVAConfig
 from gui.analysis_config.descriptive_config import DescriptiveConfig
+from gui.analysis_config.correlation_config import CorrelationConfig
 
 
 from gui.result_views.descriptive_view import DescriptiveStatisticsView
@@ -33,7 +34,7 @@ ANALYSIS = {
 
         "analysis": CorrelationAnalysis,
 
-        "config": None,
+        "config": CorrelationConfig,
 
         "view": CorrelationView
 
