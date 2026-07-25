@@ -5,7 +5,8 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QMessageBox
+    QMessageBox,
+    QDialog
 )
 
 from analysis.registry import ANALYSIS
@@ -84,8 +85,6 @@ class AnalysisHome(QWidget):
         config_class = analysis_info["config"]
 
         if config_class:
-
-            from PySide6.QtWidgets import QDialog
 
             dialog = config_class(
                 dataframe.columns.tolist()
